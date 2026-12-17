@@ -144,6 +144,7 @@ var G3Art = (function () {
       update: update,
       applyQuality: applyQuality,
       dispose: dispose,
+      ball: ball,
       meshCount: all.length + 1
     };
   }

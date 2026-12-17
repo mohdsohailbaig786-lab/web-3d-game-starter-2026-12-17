@@ -41,7 +41,7 @@ var G3Config = {
     SIDE: 0.5,              // share of the ball's sideways position the camera follows
     FOLLOW: 7,              // follow speed (higher is tighter), normal motion
     FOLLOW_REDUCED: 14,     // follow speed when less motion is on (settles faster, no swing)
-    LOOK_AHEAD: 0.9,        // seconds of travel the camera looks ahead by, scaled by speed
+    LOOK_AHEAD: 0.35,       // units the camera looks ahead per unit of speed (a slight look ahead)
     FOV_BASE: 60,           // field of view on a wide screen
     FOV_NARROW: 72,         // field of view on a narrow (portrait) screen
     FOV_WIDEN: 6,           // extra degrees at top speed
@@ -72,6 +72,7 @@ var G3Config = {
     STEER_PX: 24,           // sideways drag (after the deadzone) that changes lane at normal sensitivity
     FLICK_PX: 36,           // upward drag that jumps
     SENSITIVITY: { relaxed: 0.7, normal: 1, sensitive: 1.4 },   // a higher number changes lane sooner
+    SENSITIVITY_ORDER: ['relaxed', 'normal', 'sensitive'],
     DEFAULT_SENSITIVITY: 'normal'
   }
 };

@@ -2,14 +2,16 @@
 // Settings and best score in localStorage. Every read and write is guarded: a blocked or
 // broken storage never stops the game, and bad data falls back to clean defaults.
 var G3Save = (function () {
+  var CFG = typeof G3Config !== 'undefined' ? G3Config : require('./config.js');
   var KEY = 'g3-starter-v1';
   var QUALITY = ['low', 'medium', 'high'];
+  var SENSITIVITY = CFG.input.SENSITIVITY_ORDER;
 
   function defaults() {
     return {
       v: 1,
       best: 0,
-      settings: { quality: 'medium', sound: true, reduceMotion: false }
+      settings: { quality: 'medium', sound: true, reduceMotion: false, sensitivity: CFG.input.DEFAULT_SENSITIVITY }
     };
   }
 
@@ -25,6 +27,7 @@ var G3Save = (function () {
       if (QUALITY.indexOf(s.quality) >= 0) out.settings.quality = s.quality;
       if (typeof s.sound === 'boolean') out.settings.sound = s.sound;
       if (typeof s.reduceMotion === 'boolean') out.settings.reduceMotion = s.reduceMotion;
+      if (SENSITIVITY.indexOf(s.sensitivity) >= 0) out.settings.sensitivity = s.sensitivity;
     }
     return out;
   }
@@ -65,6 +68,12 @@ var G3Save = (function () {
     return QUALITY[(i + 1) % QUALITY.length];
   }
 
+  // Touch sensitivity goes relaxed, normal, sensitive, then back to relaxed.
+  function nextSensitivity(current) {
+    var i = SENSITIVITY.indexOf(current);
+    return SENSITIVITY[(i + 1) % SENSITIVITY.length];
+  }
+
   // Returns a copy with the best score raised when the new score is higher.
   function withBest(data, score) {
     var out = sanitize(data);
@@ -83,6 +92,7 @@ var G3Save = (function () {
     save: save,
     getStore: getStore,
     nextQuality: nextQuality,
+    nextSensitivity: nextSensitivity,
     withBest: withBest
   };
 })();

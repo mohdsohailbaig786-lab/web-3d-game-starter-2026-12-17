@@ -10,7 +10,7 @@ var REQUIRED = [
   'index.html', 'README.md', 'LICENSE', 'package.json', '.gitignore',
   'css/style.css', 'vendor/three.min.js', 'vendor/three-LICENSE.txt', 'vendor/README.txt',
   'js/config.js', 'js/platform.js', 'js/save.js', 'js/physics.js', 'js/track.js', 'js/rules.js', 'js/loop.js',
-  'js/input.js', 'js/audio.js', 'js/art.js', 'js/camera.js', 'js/main.js',
+  'js/input.js', 'js/audio.js', 'js/art.js', 'js/feel.js', 'js/camera.js', 'js/main.js',
   'docs/PLAN.md', 'CHECKLIST.md',
   'tests/util.js', 'tests/run-all.js', 'tests/physics.test.js', 'tests/track.test.js',
   'tests/rules.test.js', 'tests/save.test.js', 'tests/loop.test.js', 'tests/smoke.test.js', 'tests/check.js'

@@ -9,11 +9,11 @@ var u = require('./util');
 var ROOT = path.join(__dirname, '..');
 var FILES = [
   'js/config.js', 'js/platform.js', 'js/save.js', 'js/physics.js', 'js/track.js', 'js/rules.js', 'js/loop.js',
-  'js/input.js', 'js/audio.js', 'js/art.js', 'js/camera.js', 'js/main.js'
+  'js/input.js', 'js/audio.js', 'js/art.js', 'js/feel.js', 'js/camera.js', 'js/main.js'
 ];
 var IDS = [
   'game', 'hud', 'score', 'coins', 'best', 'overlay', 'overlay-title', 'overlay-text', 'btn-main',
-  'btn-pause', 'btn-quality', 'btn-sound', 'btn-motion', 'fallback', 'joy', 'knob'
+  'btn-pause', 'btn-quality', 'btn-sound', 'btn-motion', 'btn-sens', 'flash', 'fallback', 'joy', 'knob'
 ];
 
 function Emitter() {
@@ -32,7 +32,7 @@ function Elem(id) {
   this.id = id;
   this.tagName = id === 'game' ? 'CANVAS' : 'DIV';
   this.textContent = '';
-  this.hidden = id === 'fallback' || id === 'joy';   // these start hidden in index.html
+  this.hidden = id === 'fallback' || id === 'joy' || id === 'flash';   // these start hidden in index.html
   this.style = {};
   this.getBoundingClientRect = function () { return { left: 0, top: 0, width: 800, height: 600 }; };
 }
@@ -43,6 +43,12 @@ function Thing() {
   this.position = { x: 0, y: 0, z: 0, set: function (x, y, z) { this.x = x; this.y = y; this.z = z; return this; } };
   this.rotation = { x: 0, y: 0, z: 0 };
   this.visible = true;
+  this.scale = {
+    x: 1, y: 1, z: 1,
+    set: function (x, y, z) { this.x = x; this.y = y; this.z = z; return this; },
+    setScalar: function (v) { this.x = v; this.y = v; this.z = v; return this; }
+  };
+  this.up = { x: 0, y: 1, z: 0, set: function (x, y, z) { this.x = x; this.y = y; this.z = z; return this; } };
   this.castShadow = false;
   this.receiveShadow = false;
   this.children = [];
@@ -60,7 +66,7 @@ function makeThree() {
   var renders = 0;
   var THREE = {};
   ['Group', 'Mesh', 'Scene', 'HemisphereLight', 'DirectionalLight', 'MeshStandardMaterial',
-    'IcosahedronGeometry', 'BoxGeometry', 'OctahedronGeometry', 'ConeGeometry', 'PerspectiveCamera']
+    'IcosahedronGeometry', 'BoxGeometry', 'OctahedronGeometry', 'ConeGeometry', 'PerspectiveCamera', 'MeshBasicMaterial']
     .forEach(function (name) { THREE[name] = Thing; });
   THREE.WebGLRenderer = function (opts) {
     return {
@@ -201,6 +207,8 @@ u.test('settings buttons change the saved settings', function () {
   u.eq(api.getData().settings.sound, false, 'sound off');
   env.doc.elements['btn-motion'].fire('click');
   u.eq(api.getData().settings.reduceMotion, true, 'less motion on');
+  env.doc.elements['btn-sens'].fire('click');
+  u.eq(api.getData().settings.sensitivity, 'sensitive', 'touch sensitivity moved on from normal');
   var saved = JSON.parse(env.storage.data['g3-starter-v1']);
   u.eq(saved.settings.quality, 'high', 'written to storage');
   api.stop();

@@ -3,6 +3,8 @@
 // The game logic lives in rules.js; this file only reads intents, moves the game forward
 // in fixed steps, draws the result and shows the menus.
 var G3Game = (function () {
+  var CFG = typeof G3Config !== 'undefined' ? G3Config : require('./config.js');
+  var CAM = CFG.camera;
   var SKY = 0x8fd3ff;
   var OVER_WAIT = 0.6;    // seconds after a crash before a tap can start again
   var TITLE = 'Lane Runner';
@@ -26,13 +28,8 @@ var G3Game = (function () {
     if (el) el.hidden = !on;
   }
 
-  // Joins two intent objects. A true value in either one stays true.
-  function merge(a, b) {
-    if (!a) return b;
-    var out = {};
-    for (var k in a) out[k] = !!(a[k] || (b && b[k]));
-    for (var j in b) out[j] = !!(b[j] || out[j]);
-    return out;
+  function clamp01(v) {
+    return v < 0 ? 0 : v > 1 ? 1 : v;
   }
 
   // env: { document, window, THREE, store, random?, seed? }. seed fixes the track (used by tests).
@@ -48,6 +45,7 @@ var G3Game = (function () {
       canvas: $('game'), hud: $('hud'), score: $('score'), coins: $('coins'), best: $('best'),
       overlay: $('overlay'), title: $('overlay-title'), text: $('overlay-text'), main: $('btn-main'),
       pause: $('btn-pause'), quality: $('btn-quality'), sound: $('btn-sound'), motion: $('btn-motion'),
+      sens: $('btn-sens'), flash: $('flash'),
       fallback: $('fallback'), joy: $('joy'), knob: $('knob')
     };
 
@@ -68,6 +66,7 @@ var G3Game = (function () {
     var scene;
     var camera;
     var art;
+    var feel;
     try {
       renderer = new THREE.WebGLRenderer({
         canvas: ui.canvas,
@@ -78,18 +77,24 @@ var G3Game = (function () {
       scene = new THREE.Scene();
       camera = new THREE.PerspectiveCamera(60, 1, 0.1, 200);
       art = G3Art.build(THREE, scene, G3Rules.C);
+      feel = G3Feel.build(THREE, scene, { ball: art.ball, flash: ui.flash });
     } catch (e) {
       return showFallback();
     }
 
     var rig = new G3Camera.Rig(camera);
     var state = G3Rules.newState(0);
-    var carry = null;          // intents waiting for the next fixed step
+    var press = G3Input.blank();     // presses waiting for the next logic step (filled by input, cleared by update)
+    var stepIn = G3Input.blank();    // what one logic step reads
     var overTimer = 0;
     var lastScore = -1;
     var lastCoins = -1;
     var shownBest = -1;
     var loop = null;
+    var input = null;
+    var camTarget = { x: 0, y: 0, z: 0 };   // reused every frame, so nothing is made in the draw loop
+    var view = { x: 0, dist: 0, vx: 0, grounded: true };
+    var R = G3Rules.C;
 
     function newSeed() {
       if (typeof env.seed === 'number') return env.seed >>> 0;
@@ -114,9 +119,11 @@ var G3Game = (function () {
       var q = art.applyQuality(settings.quality);
       renderer.shadowMap.enabled = q.shadows;
       G3Audio.setEnabled(settings.sound);
+      if (input) input.setSensitivity(settings.sensitivity);
       setText(ui.quality, 'Quality: ' + settings.quality);
       setText(ui.sound, 'Sound: ' + (settings.sound ? 'on' : 'off'));
       setText(ui.motion, 'Less motion: ' + (settings.reduceMotion ? 'on' : 'off'));
+      setText(ui.sens, 'Touch: ' + settings.sensitivity);
       resize();
     }
 
@@ -129,7 +136,7 @@ var G3Game = (function () {
     function showOverlay(mode) {
       if (mode === 'ready') {
         setText(ui.title, TITLE);
-        setText(ui.text, 'Tap, or press Space to start. Left and Right change lane.');
+        setText(ui.text, 'Tap, or press Space to start. Left and Right (or A and D) change lane.');
         setText(ui.main, 'Start');
       } else if (mode === 'paused') {
         setText(ui.title, 'Paused');
@@ -178,17 +185,27 @@ var G3Game = (function () {
       showOverlay('over');
     }
 
+    // Sound, effects and camera shake for the events the rules report this step.
     function drainEvents() {
       var ev = state.events;
       if (!ev.length) return;
-      state.events = [];
-      for (var i = 0; i < ev.length; i++) G3Audio.play(ev[i]);
+      for (var i = 0; i < ev.length; i++) {
+        var name = ev[i];
+        G3Audio.play(name);
+        if (name === 'jump' || name === 'land' || name === 'coin' || name === 'crash') feel.event(name, state);
+        if (name === 'crash') rig.shake(CAM.SHAKE, settings.reduceMotion);
+      }
+      ev.length = 0;
     }
 
-    // One fixed step of game logic.
+    // One fixed step of game logic. The presses are read once, by the first step of a frame.
     function update(dt) {
-      var it = carry || {};
-      carry = null;
+      for (var name in press) {
+        stepIn[name] = press[name];
+        press[name] = false;
+      }
+      stepIn.jumpHeld = input.jumpHeld();
+      var it = stepIn;
 
       if (state.status === 'over') {
         overTimer += dt;
@@ -206,15 +223,25 @@ var G3Game = (function () {
       if (state.status === 'over') onCrash();
     }
 
-    // Draws the current state. Runs once per frame.
-    function render() {
-      art.update(state, settings.reduceMotion);
-      rig.update({ x: state.x, y: state.y, z: -state.dist }, G3Loop.STEP, settings.reduceMotion);
+    // Draws the current state. Runs once per frame. smoothDt is the smoothed real frame time.
+    function render(alpha, smoothDt) {
+      var reduce = settings.reduceMotion;
+      var share = clamp01((state.speed - R.BASE_SPEED) / (R.MAX_SPEED - R.BASE_SPEED));
+      art.update(state, reduce);
+      camTarget.x = state.x;
+      camTarget.y = state.y;
+      camTarget.z = -state.dist;
+      rig.update(camTarget, smoothDt, reduce, state.speed, state.vx, share);
+      view.x = state.x;
+      view.dist = state.dist;
+      view.vx = state.vx;
+      view.grounded = state.body.grounded;
+      feel.update(view, smoothDt, reduce, state.status === 'running', share);
       refreshHud();
       renderer.render(scene, camera);
     }
 
-    var input = G3Input.create(ui.canvas, {
+    input = G3Input.create(ui.canvas, {
       onGesture: function () { G3Audio.unlock(); },
       onJoystick: function (info) {
         show(ui.joy, !!info);
@@ -227,7 +254,8 @@ var G3Game = (function () {
 
     function frameRaf(fn) {
       return win.requestAnimationFrame(function (t) {
-        carry = merge(carry, input.take());
+        var got = input.take();
+        for (var name in got) if (got[name]) press[name] = true;
         fn(t);
       });
     }
@@ -261,6 +289,11 @@ var G3Game = (function () {
     });
     onButton(ui.motion, function () {
       settings.reduceMotion = !settings.reduceMotion;
+      applySettings();
+      persist();
+    });
+    onButton(ui.sens, function () {
+      settings.sensitivity = G3Save.nextSensitivity(settings.sensitivity);
       applySettings();
       persist();
     });
