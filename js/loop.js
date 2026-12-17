@@ -65,7 +65,39 @@ var G3Loop = (function () {
     };
   }
 
-  return { STEP: STEP, DROP_GAP: DROP_GAP, MAX_STEPS: MAX_STEPS, create: create };
+  // Blends from a to b by alpha (0 is a, 1 is b). Alpha is clamped, so a late frame never overshoots.
+  function mix(a, b, alpha) {
+    var t = alpha < 0 ? 0 : alpha > 1 ? 1 : alpha;
+    return a + (b - a) * t;
+  }
+
+  // Quality governor: reports true once frames have been slow for `seconds` in a row while the run is going.
+  // Any fast frame (or a paused or finished run) starts the count again, so one hitch never drops the quality.
+  function Governor(seconds, slowFrame) {
+    this.seconds = seconds;
+    this.slowFrame = slowFrame;
+    this.slowFor = 0;
+  }
+  // dt: smoothed frame time in seconds. active: true while the run is going. Returns true when the quality should drop.
+  Governor.prototype.feed = function (dt, active) {
+    if (!active || !(dt > this.slowFrame)) {
+      this.slowFor = 0;
+      return false;
+    }
+    this.slowFor += dt;
+    if (this.slowFor < this.seconds) return false;
+    this.slowFor = 0;
+    return true;
+  };
+
+  function governor() {
+    return new Governor(L.SLOW_SECONDS, L.SLOW_FRAME);
+  }
+
+  return {
+    STEP: STEP, DROP_GAP: DROP_GAP, MAX_STEPS: MAX_STEPS, create: create,
+    mix: mix, Governor: Governor, governor: governor
+  };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = G3Loop;

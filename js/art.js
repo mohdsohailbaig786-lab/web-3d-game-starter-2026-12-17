@@ -119,14 +119,16 @@ var G3Art = (function () {
       }
     }
 
-    // Draws the state. Called once per frame.
-    function update(state, reduce) {
-      ball.position.set(state.x, state.y, -state.dist);
-      ball.rotation.x = state.dist / K.BALL_R;   // rolls without slipping
-      var base = Math.max(0, Math.round(state.dist / G3Track.ROW_SPACING) - BEHIND_ROWS);
+    // Draws the state. Called once per frame. at is where the ball is drawn ({ x, y, dist }), which can be
+    // a blend between two logic steps; the rest (track, coins) comes from state.
+    function update(state, reduce, at) {
+      var p = at || state;
+      ball.position.set(p.x, p.y, -p.dist);
+      ball.rotation.x = p.dist / K.BALL_R;   // rolls without slipping
+      var base = Math.max(0, Math.round(p.dist / G3Track.ROW_SPACING) - BEHIND_ROWS);
       for (var k = 0; k < slots.length; k++) setRow(slots[k], base + k, state, reduce);
-      sun.position.set(-6 + state.x * 0.5, 12, 8 - state.dist);
-      sun.target.position.set(state.x, 0, -state.dist);
+      sun.position.set(-6 + p.x * 0.5, 12, 8 - p.dist);
+      sun.target.position.set(p.x, 0, -p.dist);
     }
 
     function dispose() {

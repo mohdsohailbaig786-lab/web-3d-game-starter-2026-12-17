@@ -7,6 +7,7 @@ require('./track.test.js');
 require('./rules.test.js');
 require('./save.test.js');
 require('./loop.test.js');
+require('./motion.test.js');
 require('./smoke.test.js');
 
 var failed = u.runAll('All tests');

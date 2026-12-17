@@ -68,6 +68,12 @@ var G3Save = (function () {
     return QUALITY[(i + 1) % QUALITY.length];
   }
 
+  // One level lower, for the automatic drop on slow devices. Low stays low.
+  function lowerQuality(current) {
+    var i = QUALITY.indexOf(current);
+    return QUALITY[Math.max(0, i - 1)];
+  }
+
   // Touch sensitivity goes relaxed, normal, sensitive, then back to relaxed.
   function nextSensitivity(current) {
     var i = SENSITIVITY.indexOf(current);
@@ -92,6 +98,7 @@ var G3Save = (function () {
     save: save,
     getStore: getStore,
     nextQuality: nextQuality,
+    lowerQuality: lowerQuality,
     nextSensitivity: nextSensitivity,
     withBest: withBest
   };

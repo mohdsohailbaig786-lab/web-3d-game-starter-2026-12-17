@@ -93,8 +93,16 @@ var G3Game = (function () {
     var loop = null;
     var input = null;
     var camTarget = { x: 0, y: 0, z: 0 };   // reused every frame, so nothing is made in the draw loop
-    var view = { x: 0, dist: 0, vx: 0, grounded: true };
+    var view = { x: 0, y: 0, dist: 0, vx: 0, grounded: true };  // what is drawn this frame (blended between steps)
+    var prev = { x: 0, y: 0, dist: 0 };      // ball place before the latest logic step
+    var governor = G3Loop.governor();        // drops the quality when frames stay slow
     var R = G3Rules.C;
+
+    function snapPrev() {
+      prev.x = state.x;
+      prev.y = state.body.y;
+      prev.dist = state.dist;
+    }
 
     function newSeed() {
       if (typeof env.seed === 'number') return env.seed >>> 0;
@@ -155,6 +163,7 @@ var G3Game = (function () {
     function newRun() {
       state = G3Rules.newState(newSeed());
       G3Rules.start(state);
+      snapPrev();
       overTimer = 0;
       lastScore = -1;
       lastCoins = -1;
@@ -218,25 +227,43 @@ var G3Game = (function () {
       else if (state.status === 'paused' && (it.pause || it.start)) resumeRun();
       if (state.status !== 'running') return;
 
+      snapPrev();
       G3Rules.step(state, it, dt);
       drainEvents();
       if (state.status === 'over') onCrash();
     }
 
-    // Draws the current state. Runs once per frame. smoothDt is the smoothed real frame time.
+    // Draws the current state. Runs once per frame. alpha is how far the frame is between the last two
+    // logic steps (0 to 1), so the ball and camera move by small even steps. smoothDt is the smoothed frame time.
     function render(alpha, smoothDt) {
       var reduce = settings.reduceMotion;
+      var live = state.status === 'running';
       var share = clamp01((state.speed - R.BASE_SPEED) / (R.MAX_SPEED - R.BASE_SPEED));
-      art.update(state, reduce);
-      camTarget.x = state.x;
-      camTarget.y = state.y;
-      camTarget.z = -state.dist;
-      rig.update(camTarget, smoothDt, reduce, state.speed, state.vx, share);
-      view.x = state.x;
-      view.dist = state.dist;
+      if (live) {
+        view.x = G3Loop.mix(prev.x, state.x, alpha);
+        view.y = G3Loop.mix(prev.y, state.body.y, alpha);
+        view.dist = G3Loop.mix(prev.dist, state.dist, alpha);
+      } else {
+        view.x = state.x;
+        view.y = state.body.y;
+        view.dist = state.dist;
+      }
       view.vx = state.vx;
       view.grounded = state.body.grounded;
-      feel.update(view, smoothDt, reduce, state.status === 'running', share);
+
+      // Slow frames for a few seconds in a row drop the quality one level (for this session only).
+      if (governor.feed(smoothDt, live) && settings.quality !== 'low') {
+        settings.quality = G3Save.lowerQuality(settings.quality);
+        applySettings();
+        persist();
+      }
+
+      art.update(state, reduce, view);
+      camTarget.x = view.x;
+      camTarget.y = view.y;
+      camTarget.z = -view.dist;
+      rig.update(camTarget, smoothDt, reduce, state.speed, view.vx, share);
+      feel.update(view, smoothDt, reduce, live, share);
       refreshHud();
       renderer.render(scene, camera);
     }

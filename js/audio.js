@@ -59,7 +59,7 @@ var G3Audio = (function () {
     osc.stop(t0 + dur + 0.02);
   }
 
-  // Plays a named sound: 'start', 'jump', 'lane', 'coin' or 'crash'. Silent when off or locked.
+  // Plays a named sound: 'start', 'jump', 'land', 'lane', 'coin' or 'crash'. Silent when off or locked.
   function play(name) {
     if (!enabled || !ctx || ctx.state !== 'running') return;
     try {
@@ -69,6 +69,7 @@ var G3Audio = (function () {
           tone(784, 0.12, 'triangle', 0.05, 0.1);
           break;
         case 'jump': sweep(220, 520, 0.12); break;
+        case 'land': tone(110, 0.09, 'sine', 0.06, 0); break;
         case 'lane': tone(440, 0.03, 'sine', 0.02, 0); break;
         case 'coin':
           tone(988, 0.06, 'square', 0.035, 0);
