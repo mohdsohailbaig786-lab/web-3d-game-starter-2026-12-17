@@ -9,7 +9,7 @@ var ROOT = path.join(__dirname, '..');
 var REQUIRED = [
   'index.html', 'README.md', 'LICENSE', 'package.json', '.gitignore',
   'css/style.css', 'vendor/three.min.js', 'vendor/three-LICENSE.txt', 'vendor/README.txt',
-  'js/platform.js', 'js/save.js', 'js/physics.js', 'js/track.js', 'js/rules.js', 'js/loop.js',
+  'js/config.js', 'js/platform.js', 'js/save.js', 'js/physics.js', 'js/track.js', 'js/rules.js', 'js/loop.js',
   'js/input.js', 'js/audio.js', 'js/art.js', 'js/camera.js', 'js/main.js',
   'docs/PLAN.md', 'CHECKLIST.md',
   'tests/util.js', 'tests/run-all.js', 'tests/physics.test.js', 'tests/track.test.js',
@@ -18,7 +18,7 @@ var REQUIRED = [
 // Files the page loads on the first visit (in the order the page loads them).
 var FIRST_LOAD = [
   'index.html', 'css/style.css', 'vendor/three.min.js',
-  'js/platform.js', 'js/save.js', 'js/physics.js', 'js/track.js', 'js/rules.js', 'js/loop.js',
+  'js/config.js', 'js/platform.js', 'js/save.js', 'js/physics.js', 'js/track.js', 'js/rules.js', 'js/loop.js',
   'js/input.js', 'js/audio.js', 'js/art.js', 'js/camera.js', 'js/main.js'
 ];
 var BUDGET_GZIP_BYTES = 250 * 1024;   // first load, compressed

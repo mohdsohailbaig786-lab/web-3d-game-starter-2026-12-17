@@ -40,6 +40,7 @@ function runAll(label) {
 
 // The rules file reads G3Physics and G3Track as globals (as in the browser), so set them first.
 function loadGame() {
+  global.G3Config = require('../js/config.js');
   global.G3Physics = require('../js/physics.js');
   global.G3Track = require('../js/track.js');
   global.G3Rules = require('../js/rules.js');

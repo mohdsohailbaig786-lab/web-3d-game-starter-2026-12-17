@@ -57,3 +57,34 @@ u.test('aabbOverlap: overlapping boxes collide, touching faces do not', function
   u.eq(P.aabbOverlap(a, P.boxAround(2, 0, 0, 1, 1, 1)), false, 'touching faces');
   u.eq(P.aabbOverlap(a, P.boxAround(0, 5, 0, 1, 1, 1)), false, 'far apart in y');
 });
+
+u.test('critical spring reaches the target without overshooting', function () {
+  var x = 0, v = 0, out = { x: 0, v: 0 }, peak = 0;
+  for (var i = 0; i < 120; i++) {
+    P.critSpring(x, v, 2, 16, 1 / 60, out);
+    x = out.x; v = out.v;
+    if (x > peak) peak = x;
+  }
+  u.ok(peak <= 2 + 1e-9, 'no overshoot past the target, peak ' + peak);
+  u.near(x, 2, 0.001, 'settled on the target');
+});
+
+u.test('critical spring starts gently: no snap in the first step', function () {
+  var out = { x: 0, v: 0 };
+  P.critSpring(0, 0, 2, 16, 1 / 60, out);
+  u.ok(out.x > 0 && out.x < 0.5, 'moves a little per step, got ' + out.x);
+});
+
+u.test('critical spring gives the same result for two half steps and one full step', function () {
+  var a = P.critSpring(0, 0, 2, 16, 1 / 60, {});
+  var h = P.critSpring(0, 0, 2, 16, 1 / 120, {});
+  var b = P.critSpring(h.x, h.v, 2, 16, 1 / 120, {});
+  u.near(a.x, b.x, 1e-9, 'position matches');
+  u.near(a.v, b.v, 1e-9, 'speed matches');
+});
+
+u.test('damp is 0 with no time, and grows toward 1 with more time', function () {
+  u.eq(P.damp(7, 0), 0);
+  u.ok(P.damp(7, 0.1) > 0 && P.damp(7, 0.1) < 1, 'between 0 and 1');
+  u.ok(P.damp(7, 1) > P.damp(7, 0.1), 'more time closes more of the gap');
+});

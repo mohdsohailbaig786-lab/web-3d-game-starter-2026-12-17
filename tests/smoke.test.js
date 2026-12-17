@@ -8,7 +8,7 @@ var u = require('./util');
 
 var ROOT = path.join(__dirname, '..');
 var FILES = [
-  'js/platform.js', 'js/save.js', 'js/physics.js', 'js/track.js', 'js/rules.js', 'js/loop.js',
+  'js/config.js', 'js/platform.js', 'js/save.js', 'js/physics.js', 'js/track.js', 'js/rules.js', 'js/loop.js',
   'js/input.js', 'js/audio.js', 'js/art.js', 'js/camera.js', 'js/main.js'
 ];
 var IDS = [

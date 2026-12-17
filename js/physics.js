@@ -1,5 +1,5 @@
 'use strict';
-// Small, pure physics helpers. No DOM and no THREE here, so they can be tested with Node.
+// Small, pure physics and smoothing helpers. No DOM and no THREE here, so they can be tested with Node.
 // Units are world units: the ball radius is about 0.4 and one lane is 2 units wide.
 var G3Physics = (function () {
   function clamp(v, lo, hi) {
@@ -11,6 +11,31 @@ var G3Physics = (function () {
     if (value < target) return Math.min(target, value + maxStep);
     if (value > target) return Math.max(target, value - maxStep);
     return value;
+  }
+
+  // Straight-line blend. t = 0 gives a, t = 1 gives b. t is not clamped here.
+  function lerp(a, b, t) {
+    return a + (b - a) * t;
+  }
+
+  // Share of the gap to close in dt seconds with an exponential ease (frame-rate independent).
+  // rate is how quick the ease is (per second). Gives 0 when dt is 0 and approaches 1 for long dt.
+  function damp(rate, dt) {
+    return 1 - Math.exp(-rate * dt);
+  }
+
+  // Critically damped spring: moves x toward target with no overshoot and no wobble.
+  // Uses the exact formula, so the result does not depend on the step size as much as a simple spring.
+  // omega sets how quick it settles (about 4 / omega seconds to close most of the gap).
+  // Writes into out ({ x, v }) so no new object is made each frame. Returns out.
+  function critSpring(x, v, target, omega, dt, out) {
+    var o = out || { x: 0, v: 0 };
+    var d = x - target;
+    var e = Math.exp(-omega * dt);
+    var c = v + omega * d;
+    o.x = target + (d + c * dt) * e;
+    o.v = (v - omega * c * dt) * e;
+    return o;
   }
 
   // One semi-implicit Euler step for a body that stands on a flat floor at groundY.
@@ -51,6 +76,9 @@ var G3Physics = (function () {
   return {
     clamp: clamp,
     approach: approach,
+    lerp: lerp,
+    damp: damp,
+    critSpring: critSpring,
     integrate: integrate,
     tryJump: tryJump,
     boxAround: boxAround,
