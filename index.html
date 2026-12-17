@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Lane Runner - 3D starter</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="game" aria-label="Game area"></canvas>
+
+  <div id="hud" class="hud">
+    <div class="stats">
+      <span id="score">Score 0</span>
+      <span id="coins">Coins 0</span>
+      <span id="best">Best 0</span>
+    </div>
+    <div class="controls">
+      <button id="btn-pause" type="button">Pause</button>
+      <button id="btn-quality" type="button">Quality</button>
+      <button id="btn-sound" type="button">Sound</button>
+      <button id="btn-motion" type="button">Less motion</button>
+    </div>
+  </div>
+
+  <div id="overlay" class="overlay">
+    <div class="card">
+      <h1 id="overlay-title">Lane Runner</h1>
+      <p id="overlay-text"></p>
+      <button id="btn-main" type="button">Start</button>
+    </div>
+  </div>
+
+  <div id="joy" class="joy" hidden><div id="knob" class="knob"></div></div>
+
+  <div id="fallback" class="fallback" hidden>
+    <div class="card">
+      <h1>This game needs WebGL</h1>
+      <p>Your browser or device does not show 3D graphics. Try a newer browser, or turn on hardware acceleration.</p>
+    </div>
+  </div>
+
+  <script src="vendor/three.min.js"></script>
+  <script src="js/platform.js"></script>
+  <script src="js/save.js"></script>
+  <script src="js/physics.js"></script>
+  <script src="js/track.js"></script>
+  <script src="js/rules.js"></script>
+  <script src="js/loop.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/camera.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

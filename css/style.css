@@ -1,0 +1,129 @@
+/* Layout only. The game draws everything else in 3D. */
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #8fd3ff;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  color: #14231e;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: none;
+}
+
+[hidden] { display: none !important; }
+
+#game {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.hud {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  padding: 10px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.stats, .controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.stats span {
+  background: rgba(255, 255, 255, 0.85);
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.controls button {
+  pointer-events: auto;
+}
+
+button {
+  font: inherit;
+  font-size: 14px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: #14231e;
+  color: #ffffff;
+  cursor: pointer;
+  min-height: 40px;
+  min-width: 40px;
+}
+
+button:focus-visible {
+  outline: 3px solid #ffd34d;
+  outline-offset: 2px;
+}
+
+.overlay, .fallback {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(20, 35, 30, 0.35);
+  padding: 16px;
+}
+
+.card {
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 22px 24px;
+  max-width: 360px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+}
+
+.card h1 {
+  margin: 0 0 8px;
+  font-size: 26px;
+}
+
+.card p {
+  margin: 0 0 16px;
+  line-height: 1.4;
+}
+
+.card button {
+  font-size: 16px;
+  padding: 10px 26px;
+}
+
+.joy {
+  position: fixed;
+  width: 110px;
+  height: 110px;
+  margin-left: -55px;
+  margin-top: -55px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  background: rgba(20, 35, 30, 0.2);
+  pointer-events: none;
+}
+
+.knob {
+  position: absolute;
+  left: 35px;
+  top: 35px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+}
